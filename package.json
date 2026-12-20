@@ -1,0 +1,14 @@
+{
+  "name": "demo-vulnerable-node-app",
+  "version": "1.0.0",
+  "description": "Intentionally vulnerable Node.js app for SAST and supply-chain vulnerability scanner testing",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "4.17.1",
+    "lodash": "4.17.15",
+    "minimist": "1.2.5"
+  }
+}
