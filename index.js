@@ -1,4 +1,6 @@
 const express = require("express");
+const fs = require("fs");
+const path = require("path");
 const _ = require("lodash");
 const minimist = require("minimist");
 const { exec } = require("child_process");
@@ -38,6 +40,24 @@ app.get("/calc", (req, res) => {
   const expr = req.query.expr || "1+1";
   const result = eval(expr);
   res.json({ result });
+});
+
+// Intentional Vulnerability 6: Path Traversal
+app.get("/read", (req, res) => {
+  const file = req.query.file || "package.json";
+  const filePath = path.join(__dirname, file);
+  fs.readFile(filePath, "utf8", (err, data) => {
+    if (err) {
+      return res.status(404).json({ error: err.message });
+    }
+    res.send(data);
+  });
+});
+
+// Intentional Vulnerability 7: Open Redirect
+app.get("/redirect", (req, res) => {
+  const url = req.query.url || "/";
+  res.redirect(url);
 });
 
 const args = minimist(process.argv.slice(2));
