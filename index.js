@@ -1,6 +1,8 @@
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
+const http = require("http");
 const _ = require("lodash");
 const minimist = require("minimist");
 const { exec } = require("child_process");
@@ -58,6 +60,31 @@ app.get("/read", (req, res) => {
 app.get("/redirect", (req, res) => {
   const url = req.query.url || "/";
   res.redirect(url);
+});
+
+// Intentional Vulnerability 8: Weak Cryptography (MD5)
+app.get("/hash", (req, res) => {
+  const password = req.query.password || "123456";
+  const hash = crypto.createHash("md5").update(password).digest("hex");
+  res.json({ md5: hash });
+});
+
+// Intentional Vulnerability 9: Server-Side Request Forgery (SSRF)
+app.get("/fetch", (req, res) => {
+  const targetUrl = req.query.url || "http://127.0.0.1:3000/";
+  http.get(targetUrl, (resp) => {
+    res.json({ statusCode: resp.statusCode });
+  }).on("error", (err) => {
+    res.status(500).json({ error: err.message });
+  });
+});
+
+// Intentional Vulnerability 10: ReDoS (User-controlled RegExp)
+app.get("/match", (req, res) => {
+  const pattern = req.query.pattern || "a+";
+  const input = req.query.input || "aaa";
+  const regex = new RegExp(pattern);
+  res.json({ matched: regex.test(input) });
 });
 
 const args = minimist(process.argv.slice(2));
